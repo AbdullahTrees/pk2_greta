@@ -271,9 +271,9 @@ void terminate() {
 
 }
 
-void update(void* _buffer8) {
+void update(void* frame) {
 
-	renderer->update(_buffer8);
+	renderer->update(frame);
 
 }
 

@@ -96,6 +96,12 @@ void  clear_fonts();
 void  set_rgb(float r, float g, float b);
 
 void  get_buffer_data(void** _buffer8);
+
+// The surface shown at the end of each frame: the 8-bit frame buffer, or one the program
+// composes itself, in any SDL pixel format (the editor draws its UI in 32 bits over the map).
+// nullptr shows the frame buffer again.
+void  set_present_surface(void* surface);
+void  get_present_surface(void** surface);
 void  update();
 int   init(int width, int height);
 int   terminate();

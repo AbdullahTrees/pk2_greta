@@ -83,11 +83,11 @@ int PSdl::set_vsync(bool set) {
 }
 
 
-void PSdl::update(void* _buffer8) {
+void PSdl::update(void* _frame) {
 
-    SDL_Surface* buffer8 = (SDL_Surface*)_buffer8;
+    SDL_Surface* frame = (SDL_Surface*)_frame;
     
-    SDL_Texture* texture = SDL_CreateTextureFromSurface(renderer, buffer8);
+    SDL_Texture* texture = SDL_CreateTextureFromSurface(renderer, frame);
 
     if (!texture) {
         throw std::runtime_error(std::string("Couldn't create texture: ") + SDL_GetError());

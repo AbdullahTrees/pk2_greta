@@ -18,6 +18,7 @@ namespace PDraw {
 
 // 8-bit indexed surface, it's the game frame buffer
 static SDL_Surface* frameBuffer8 = nullptr;
+static SDL_Surface* presentSurface = nullptr;	// shown instead of frameBuffer8 when set
 
 // All surfaces will have this palette
 // game_colors stores the original colors,
@@ -1025,6 +1026,18 @@ int terminate(){
 void get_buffer_data(void** _buffer8) {
 
     *_buffer8 = frameBuffer8;
+
+}
+
+void set_present_surface(void* surface) {
+
+    presentSurface = (SDL_Surface*)surface;
+
+}
+
+void get_present_surface(void** surface) {
+
+    *surface = presentSurface ? presentSurface : frameBuffer8;
 
 }
 

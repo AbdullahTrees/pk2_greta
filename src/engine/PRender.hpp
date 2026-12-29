@@ -36,7 +36,7 @@ class Renderer {
 	virtual void set_screen(FRECT screen_dst) = 0;
 	virtual int  set_shader(int mode) = 0;
 	virtual int  set_vsync(bool set) = 0;
-	virtual void update(void* _buffer8) = 0;
+	virtual void update(void* frame) = 0;	// an SDL_Surface, in any pixel format
 	virtual ~Renderer() {};
 
 };
@@ -82,7 +82,7 @@ bool is_vsync();
 
 void init(int width, int height, const char* name, const char* icon);
 void terminate();
-void update(void* _buffer8);
+void update(void* frame);
 
 extern SDL_Window* window;
 
