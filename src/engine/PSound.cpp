@@ -27,13 +27,15 @@ static SDL_AudioStream* music_stream = nullptr;
 static openmpt_module* music_module = nullptr;
 static PFile::File playingMusic = PFile::File("");
 
+static bool mus_paused = false;
+
 static float mus_volume = 100;
 static float mus_volume_now = 100;
 
 // Called by SDL with the stream locked, so music_module can't change under it.
 static void SDLCALL music_callback(void* userdata, SDL_AudioStream* stream, int additional_amount, int total_amount) {
 
-	if (music_module == nullptr)
+	if (music_module == nullptr || mus_paused)
 		return; // nothing queued, SDL plays silence
 
 	const int CHUNK_FRAMES = 1024;
@@ -217,8 +219,78 @@ int resume_music() {
 	return 0; // the module loops forever, so it never needs restarting
 }
 
+// The music's module, with the audio thread kept out while it is used
+class LockedModule {
+public:
+	LockedModule() { if (music_stream != nullptr) SDL_LockAudioStream(music_stream); }
+	~LockedModule() { if (music_stream != nullptr) SDL_UnlockAudioStream(music_stream); }
+	LockedModule(const LockedModule&) = delete;
+	LockedModule& operator=(const LockedModule&) = delete;
+
+	openmpt_module* get() const { return music_module; }
+};
+
+void pause_music(bool paused) {
+
+	LockedModule module;
+	mus_paused = paused;
+
+	// what is queued already would still play
+	if (paused && music_stream != nullptr)
+		SDL_ClearAudioStream(music_stream);
+}
+
+bool music_paused() {
+	return mus_paused;
+}
+
+double music_duration() {
+	LockedModule module;
+	return module.get() ? openmpt_module_get_duration_seconds(module.get()) : 0;
+}
+
+double music_loop_start() {
+
+	LockedModule module;
+	if (module.get() == nullptr)
+		return 0;
+
+	double start = openmpt_module_get_time_at_position(module.get(),
+		openmpt_module_get_restart_order(module.get(), 0), openmpt_module_get_restart_row(module.get(), 0));
+
+	return start > 0 ? start : 0; // negative: the song never gets there
+}
+
+double music_position() {
+
+	const double duration = music_duration(), loop_start = music_loop_start();
+
+	LockedModule module;
+	if (module.get() == nullptr)
+		return 0;
+
+	// libopenmpt keeps counting when the song starts over
+	const double position = openmpt_module_get_position_seconds(module.get());
+
+	if (position < duration || duration <= loop_start)
+		return position;
+
+	return loop_start + SDL_fmod(position - duration, duration - loop_start);
+}
+
+void seek_music(double seconds) {
+
+	LockedModule module;
+	if (module.get() == nullptr)
+		return;
+
+	openmpt_module_set_position_seconds(module.get(), seconds);
+	SDL_ClearAudioStream(music_stream);
+}
+
 void stop_music() {
 	free_music();
+	mus_paused = false;
 	playingMusic = PFile::File("");
 }
 
