@@ -87,6 +87,10 @@ std::pair<int, int> font_get_text_size(int font_index, const std::string& text);
 
 bool  font_accept_char(int font_index, PString::UTF8_Char u8c);
 
+// A character's picture: an image and the part of it, for programs that draw text on a surface of
+// their own. False when the font does not have the character.
+bool  font_get_char(int font_index, const PString::UTF8_Char& u8c, int& image, RECT& source);
+
 void  set_buffer_size(int w, int h);
 void  get_buffer_size(int* w, int* h);
 void  get_offset(int* x, int* y);

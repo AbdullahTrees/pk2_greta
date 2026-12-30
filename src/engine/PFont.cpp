@@ -413,3 +413,13 @@ bool PFont::acceptChar(PString::UTF8_Char u8c)const{
 
 	return false;
 }
+
+bool PFont::getChar(const PString::UTF8_Char& u8c, int& image, int& x, int& width, int& height)const{
+
+	x = this->getCharacterPos(u8c);
+	image = this->image_index;
+	width = this->char_w;
+	height = this->char_h;
+
+	return x != -1;
+}

@@ -893,6 +893,14 @@ bool font_accept_char(int font_index, PString::UTF8_Char u8c){
     return fontList[font_index]->acceptChar(u8c);
 }
 
+bool font_get_char(int font_index, const PString::UTF8_Char& u8c, int& image, RECT& source){
+    if (font_index < 0 || font_index >= (int)fontList.size())
+        return false;
+
+    source.y = 0;
+    return fontList[font_index]->getChar(u8c, image, source.x, source.w, source.h);
+}
+
 void set_buffer_size(int w, int h) {
     if(frameBuffer8!=nullptr){
         if (frameBuffer8->w == w && frameBuffer8->h == h)

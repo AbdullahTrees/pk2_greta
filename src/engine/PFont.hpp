@@ -45,4 +45,7 @@ public:
 	int load(const PFile::File& file);
 
 	bool acceptChar(PString::UTF8_Char u8c)const;
+
+	// Where a character's picture is; false when the font does not have it
+	bool getChar(const PString::UTF8_Char& u8c, int& image, int& x, int& width, int& height)const;
 };
