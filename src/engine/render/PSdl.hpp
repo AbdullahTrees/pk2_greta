@@ -30,6 +30,11 @@ private:
     SDL_Window* curr_window = nullptr;
     SDL_Renderer* renderer = nullptr;
 
+    // For frames in colours (PDraw::set_present_surface): kept between frames, because making a
+    // texture of the whole screen every time is slow. An 8-bit frame gets a new one each time.
+    SDL_Texture* colour_texture = nullptr;
+    void update_colour_texture(SDL_Surface* frame);
+
     SDL_Texture* ui_texture = nullptr;
     SDL_Surface* ui_surface = nullptr;
 

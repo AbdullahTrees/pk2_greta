@@ -83,11 +83,34 @@ int PSdl::set_vsync(bool set) {
 }
 
 
+void PSdl::update_colour_texture(SDL_Surface* frame) {
+
+    if (colour_texture && (colour_texture->w != frame->w || colour_texture->h != frame->h ||
+        colour_texture->format != frame->format)) {
+
+        SDL_DestroyTexture(colour_texture);
+        colour_texture = nullptr;
+    }
+
+    if (!colour_texture) {
+        colour_texture = SDL_CreateTexture(renderer, frame->format, SDL_TEXTUREACCESS_STREAMING, frame->w, frame->h);
+    }
+
+    SDL_UpdateTexture(colour_texture, nullptr, frame->pixels, frame->pitch);
+}
+
 void PSdl::update(void* _frame) {
 
     SDL_Surface* frame = (SDL_Surface*)_frame;
-    
-    SDL_Texture* texture = SDL_CreateTextureFromSurface(renderer, frame);
+    const bool indexed = SDL_ISPIXELFORMAT_INDEXED(frame->format);
+    SDL_Texture* texture;
+
+    if (indexed) {
+        texture = SDL_CreateTextureFromSurface(renderer, frame);
+    } else {
+        update_colour_texture(frame);
+        texture = colour_texture;
+    }
 
     if (!texture) {
         throw std::runtime_error(std::string("Couldn't create texture: ") + SDL_GetError());
@@ -148,7 +171,9 @@ void PSdl::update(void* _frame) {
 
     SDL_RenderPresent(renderer);
 
-    SDL_DestroyTexture(texture);
+    if (indexed) {
+        SDL_DestroyTexture(texture);
+    }
 
 }
 
